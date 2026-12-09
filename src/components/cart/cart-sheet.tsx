@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
-  Lock,
   Minus,
   Plus,
   ShieldCheck,
@@ -178,28 +177,9 @@ export function CartSheet() {
                 inkl. MwSt., zzgl. Speditionszuschlag bei Inselversand
               </p>
 
-              {/* DEMO: Zur Kasse ist absichtlich deaktiviert — keine Zahlungsanbindung.
-                  Bewusst weiterhin voll sichtbar, damit die Demo fertig wirkt. */}
-              <button
-                type="button"
-                disabled
-                aria-describedby="checkout-demo-hint"
-                className="mt-4 flex h-12 w-full cursor-not-allowed items-center justify-center gap-2.5 rounded-sm bg-primary/85 text-sm font-semibold uppercase tracking-[0.14em] text-primary-foreground"
-              >
-                <Lock className="size-4" aria-hidden="true" />
-                Zur Kasse
-              </button>
-              <p
-                id="checkout-demo-hint"
-                className="mt-2.5 flex items-start gap-1.5 text-[0.6875rem] leading-relaxed text-steel"
-              >
-                <ShieldCheck
-                  className="mt-px size-3.5 shrink-0 text-gold/70"
-                  aria-hidden="true"
-                />
-                Demo-Shop: Der Kaufabschluss ist noch nicht angebunden. Warenkorb
-                und Konfiguration funktionieren bereits vollständig.
-              </p>
+              {/* Sandbox only; never takes real payment. */}
+              <Link href="/checkout" onClick={cart.close} className="mt-4 flex h-12 w-full items-center justify-center rounded-sm bg-primary text-sm font-semibold uppercase tracking-[0.14em] text-primary-foreground">Zur Kasse</Link>
+              <p className="mt-2.5 flex items-start gap-1.5 text-xs text-steel"><ShieldCheck className="size-4 shrink-0 text-gold" aria-hidden="true"/>Test-Checkout · keine echte Zahlung oder Lieferung.</p>
 
               <button
                 type="button"

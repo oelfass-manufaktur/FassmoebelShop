@@ -10,11 +10,14 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { categories, formatPrice, products } from "@/lib/shop";
+import { categories, formatPrice } from "@/lib/shop";
+
+import { useCart } from "@/components/cart/cart-provider";
 
 const categoryName = new Map(categories.map((category) => [category.slug, category.name]));
 
 export function SearchDialog() {
+  const { products } = useCart();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
 
@@ -35,7 +38,7 @@ export function SearchDialog() {
       : products.filter((product) => product.bestseller);
 
     return source.slice(0, 6);
-  }, [query]);
+  }, [query, products]);
 
   return (
     <>

@@ -120,16 +120,17 @@ export function ProductBuyBox({ product }: { product: Product }) {
 
         <button
           type="button"
+          disabled={product.stock <= 0}
           onClick={() => cart.add(product.slug, finish, qty)}
           className="focus-ring group flex h-13 flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-sm bg-primary text-xs font-semibold uppercase tracking-[0.16em] text-primary-foreground transition-colors duration-300 hover:bg-gold-soft"
         >
           <ShoppingBag className="size-4" aria-hidden="true" />
-          In den Warenkorb
+          {product.stock > 0 ? "In den Warenkorb" : "Ausverkauft"}
         </button>
       </div>
 
       <p className="mt-3 text-xs text-muted-foreground">
-        {product.stock <= 3 ? (
+        {product.stock === 0 ? <span className="text-gold">Ausverkauft</span> : product.stock <= 3 ? (
           <span className="text-gold">
             Nur noch {product.stock}{" "}
             {product.stock === 1 ? "Exemplar" : "Exemplare"} verfügbar
@@ -189,11 +190,12 @@ export function ProductBuyBox({ product }: { product: Product }) {
           <button
             type="button"
             tabIndex={barVisible ? 0 : -1}
-            onClick={() => cart.add(product.slug, finish, qty)}
+            disabled={product.stock <= 0}
+          onClick={() => cart.add(product.slug, finish, qty)}
             className="focus-ring flex h-12 shrink-0 cursor-pointer items-center gap-2 rounded-sm bg-primary px-5 text-xs font-semibold uppercase tracking-[0.14em] text-primary-foreground"
           >
             <ShoppingBag className="size-4" aria-hidden="true" />
-            In den Warenkorb
+            {product.stock > 0 ? "In den Warenkorb" : "Ausverkauft"}
           </button>
         </div>
       </div>

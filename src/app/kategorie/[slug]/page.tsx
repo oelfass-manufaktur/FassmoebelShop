@@ -7,9 +7,9 @@ import { ProductCard } from "@/components/product-card";
 import {
   categories,
   getCategory,
-  getProductsByCategory,
-  type CategorySlug,
 } from "@/lib/shop";
+
+import { getCatalog } from "@/lib/shop-server";
 
 export function generateStaticParams() {
   return categories.map((c) => ({ slug: c.slug }));
@@ -45,7 +45,7 @@ export default async function CategoryPage({
   const category = getCategory(slug);
   if (!category) notFound();
 
-  const items = getProductsByCategory(slug as CategorySlug);
+  const items = (await getCatalog()).filter(p => slug === "ausverkauf" ? typeof p.compareAtPrice === "number" : p.category === slug);
   const isSale = category.slug === "ausverkauf";
 
   return (

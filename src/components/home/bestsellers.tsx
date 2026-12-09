@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { ProductCard } from "@/components/product-card";
-import { bestsellers } from "@/lib/shop";
+import { getCatalog } from "@/lib/shop-server";
 
-export function Bestsellers() {
+export async function Bestsellers() {
+  const bestsellers = (await getCatalog()).filter(p=>p.bestseller).slice(0,4);
   return (
     <section
       className="border-t border-border bg-[#0d0b09] py-20 sm:py-28"

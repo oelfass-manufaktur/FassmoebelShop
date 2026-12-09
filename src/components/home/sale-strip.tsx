@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { ArrowRight, Flame } from "lucide-react";
 import { ProductCard } from "@/components/product-card";
-import { saleProducts } from "@/lib/shop";
+import { getCatalog } from "@/lib/shop-server";
 
-export function SaleStrip() {
+export async function SaleStrip() {
+  const saleProducts = (await getCatalog()).filter(p=>typeof p.compareAtPrice==="number");
   return (
     <section
       className="relative overflow-hidden border-t border-border bg-[linear-gradient(135deg,#140d08_0%,#0c0a09_55%)] py-20 sm:py-28"

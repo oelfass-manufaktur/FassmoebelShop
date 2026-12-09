@@ -9,7 +9,7 @@ import {
   useReducer,
   useState,
 } from "react";
-import { products, type Product } from "@/lib/shop";
+import { type Product } from "@/lib/shop";
 
 export type CartLine = {
   slug: string;
@@ -35,10 +35,10 @@ const STORAGE_KEY = "fasswerk.cart.v1";
 const sameLine = (l: CartLine, slug: string, finish: string) =>
   l.slug === slug && l.finish === finish;
 
-const stockFor = (slug: string) =>
+const stockFor = (products: Product[], slug: string) =>
   products.find((product) => product.slug === slug)?.stock ?? 0;
 
-function normalizeLines(lines: CartLine[]): CartLine[] {
+function normalizeLines(products: Product[], lines: CartLine[]): CartLine[] {
   const result: CartLine[] = [];
   for (const line of lines) {
     if (!line || !Number.isFinite(line.qty)) continue;
@@ -56,20 +56,20 @@ function normalizeLines(lines: CartLine[]): CartLine[] {
   return result;
 }
 
-function availableForLine(lines: CartLine[], slug: string, finish: string) {
-  return Math.max(0, stockFor(slug) - lines.reduce(
+function availableForLine(products: Product[], lines: CartLine[], slug: string, finish: string) {
+  return Math.max(0, stockFor(products, slug) - lines.reduce(
     (sum, line) => sum + (line.slug === slug && line.finish !== finish ? line.qty : 0), 0,
   ));
 }
 
-function reducer(state: State, action: Action): State {
+function reducer(state: State, action: Action, products: Product[]): State {
   switch (action.type) {
     case "hydrate":
-      return { lines: normalizeLines(action.lines), ready: true };
+      return { lines: normalizeLines(products, action.lines), ready: true };
 
     case "add": {
       if (!Number.isFinite(action.qty) || action.qty < 1 || !products.some((p) => p.slug === action.slug && p.finishes.some((f) => f.name === action.finish))) return state;
-      const limit = availableForLine(state.lines, action.slug, action.finish);
+      const limit = availableForLine(products, state.lines, action.slug, action.finish);
       if (limit === 0) return state;
       const existing = state.lines.find((l) =>
         sameLine(l, action.slug, action.finish),
@@ -95,7 +95,7 @@ function reducer(state: State, action: Action): State {
 
     case "setQty": {
       if (!Number.isFinite(action.qty)) return state;
-      const limit = availableForLine(state.lines, action.slug, action.finish);
+      const limit = availableForLine(products, state.lines, action.slug, action.finish);
       if (Math.floor(action.qty) <= 0 || limit === 0) {
         return {
           ...state,
@@ -128,6 +128,7 @@ function reducer(state: State, action: Action): State {
 }
 
 type CartContextValue = {
+  products: Product[];
   lines: CartLineWithProduct[];
   count: number;
   subtotal: number;
@@ -153,8 +154,9 @@ const CartContext = createContext<CartContextValue | null>(null);
 export const FREE_SHIPPING_THRESHOLD = 500;
 const SHIPPING_COST = 39;
 
-export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, { lines: [], ready: false });
+export function CartProvider({ children, catalog }: { children: React.ReactNode; catalog: Product[] }) {
+  const products = catalog;
+  const [state, dispatch] = useReducer((state: State, action: Action) => reducer(state, action, products), { lines: [], ready: false });
   const [isOpen, setIsOpen] = useState(false);
   const { ready } = state;
   const [addPulse, setAddPulse] = useState(0);
@@ -182,14 +184,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           )
           .map((line) => ({
             ...line,
-            qty: Math.min(Math.floor(line.qty), stockFor(line.slug)),
+            qty: Math.min(Math.floor(line.qty), stockFor(products, line.slug)),
           }));
       }
     } catch {
       /* Privater Modus / Storage deaktiviert — dann eben leer starten. */
     }
     dispatch({ type: "hydrate", lines });
-  }, []);
+  }, [products]);
 
   // Speichern bei jeder Änderung — aber erst ab dem Render *nach* dem Einlesen.
   // Ohne den `ready`-Guard würde dieser Effekt schon im Mount-Commit laufen,
@@ -212,7 +214,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           return product ? { ...l, product } : null;
         })
         .filter((l): l is CartLineWithProduct => l !== null),
-    [state.lines],
+    [state.lines, products],
   );
 
   const subtotal = lines.reduce((sum, l) => sum + l.product.price * l.qty, 0);
@@ -227,6 +229,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const value: CartContextValue = {
+    products,
     lines,
     count,
     subtotal,

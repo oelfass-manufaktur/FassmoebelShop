@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import "./globals.css";
+import { getCatalog } from "@/lib/shop-server";
 
 import { CartProvider } from "@/components/cart/cart-provider";
 import { CartSheet } from "@/components/cart/cart-sheet";
@@ -54,9 +55,10 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const catalog = await getCatalog();
   return (
     // `js-ready` wird schon serverseitig gesetzt (sonst Hydration-Mismatch).
     // Es blendet `[data-reveal]` vor dem ersten Paint aus, damit die GSAP-Reveals
@@ -72,7 +74,7 @@ export default function RootLayout({
         </noscript>
       </head>
       <body className="min-h-dvh antialiased">
-        <CartProvider>
+        <CartProvider catalog={catalog}>
           <MotionRoot />
           <SiteHeader />
           <main id="main">{children}</main>

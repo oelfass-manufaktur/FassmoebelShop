@@ -22,9 +22,7 @@ import { ProductBuyBox } from "@/components/product-buy-box";
 import { ProductCard } from "@/components/product-card";
 import {
   categories,
-  getProduct,
   products,
-  relatedProducts,
 } from "@/lib/shop";
 
 export function generateStaticParams() {
@@ -37,7 +35,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const p = getProduct(slug);
+  const p = (await getCatalog()).find(p => p.slug === slug);
   if (!p) return {};
   return {
     title: `${p.name} — ${p.subtitle}`,
@@ -52,6 +50,8 @@ export async function generateMetadata({
   };
 }
 
+import { getCatalog } from "@/lib/shop-server";
+
 const services = [
   { icon: Truck, title: "Speditionsversand", text: "Frei Bordsteinkante, ab 500 € kostenlos" },
   { icon: RotateCcw, title: "14 Tage Rückgabe", text: "Auch bei Sonderlackierung" },
@@ -65,11 +65,12 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const catalog = await getCatalog();
+  const product = catalog.find(p => p.slug === slug);
   if (!product) notFound();
 
   const category = categories.find((c) => c.slug === product.category)!;
-  const related = relatedProducts(product);
+  const related = catalog.filter(p => p.slug !== slug).sort((a,b) => Number(b.category === product.category)-Number(a.category === product.category)).slice(0,4);
   const productUrl = `https://fassmoebel-shop.vercel.app/produkt/${product.slug}`;
   const structuredData = [
     {

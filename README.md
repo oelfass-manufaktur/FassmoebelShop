@@ -108,3 +108,12 @@ setzen nur Attribute:
 Die Hero-Timeline und das Laufband bringen eigene GSAP-Kontexte mit.
 `prefers-reduced-motion` wird überall respektiert; ohne JavaScript ist der
 gesamte Inhalt trotzdem sichtbar.
+
+## Backend-Preview (Testbetrieb)
+- Separate Supabase-Datenbank erforderlich: Schema unter `supabase/schema.sql`.
+- Umgebungsvariablen siehe `.env.example`. Ausschließlich eigene Fasswerk-Zugangsdaten verwenden.
+- `/admin`: eigener starker Token, Demokatalog initial importieren, Preise und Bestand bearbeiten, Testbestellungen verwalten.
+- `/checkout`: deutsche Testadresse, atomare Bestandsreservierung, serverseitiger Preisabgleich, ausschließlich PayPal Sandbox. Keine echte Zahlung oder Lieferung.
+- Rückkehr von PayPal: Testzahlung ausdrücklich bestätigen; Capture wird serverseitig verifiziert.
+- Offene Testbestellungen reservieren Bestand. Bis eine automatisierte Abbruch-/Webhook-Reconciliation eingerichtet ist, Testbestände nur nach Prüfung manuell korrigieren.
+- Livebetrieb erst nach echten Produktdaten, Rechtstexten, produktivem Zahlungskonto und vollständigem End-to-End-Test. Keine AutoPark-Daten oder Schlüssel verwenden.
