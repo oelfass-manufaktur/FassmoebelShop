@@ -1,9 +1,12 @@
 import type { MetadataRoute } from "next";
-import { categories, products } from "@/lib/shop";
+import { categories } from "@/lib/shop";
+
+import { getCatalog } from "@/lib/shop-server";
 
 const baseUrl = "https://fassmoebel-shop.vercel.app";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const products = await getCatalog();
   return [
     {
       url: baseUrl,
@@ -20,6 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.6,
     },
+    {url: `${baseUrl}/kollektion`, changeFrequency: "weekly", priority: 0.9},
     ...categories.map((category) => ({
       url: `${baseUrl}/kategorie/${category.slug}`,
       changeFrequency: "weekly" as const,

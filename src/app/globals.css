@@ -272,3 +272,19 @@ div[class*="fixed"][class*="top-[calc(4.5rem+2.25rem)]"] {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+
+/* Commerce polish: responsive controls and product name/price wrapping. */
+.catalog-toolbar input:focus-visible, .catalog-toolbar select:focus-visible {
+  outline: 2px solid var(--gold); outline-offset: 2px;
+}
+.catalog-toolbar input[type="search"]:focus-visible { outline: none; }
+.catalog-toolbar label:focus-within > div { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+.catalog-toolbar select { max-width: 100%; }
+main article[class*="group/card"] h3 { font-size: clamp(1rem, 2.8vw, 1.35rem); overflow-wrap: anywhere; }
+main article[class*="group/card"] .tnum { white-space: nowrap; }
+@media (max-width: 639px) {
+  main article[class*="group/card"] > div:nth-child(2) { padding-inline: 4px; }
+  main article[class*="group/card"] h3 { width: 100%; }
+  main article[class*="group/card"] .tnum { font-size: .8rem; }
+  .hero-copy { max-width: 34ch; }
+}

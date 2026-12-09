@@ -9,21 +9,22 @@ import { Menu, ShoppingBag, X } from "lucide-react";
 import { Wordmark } from "@/components/brand-mark";
 import { SearchDialog } from "@/components/search-dialog";
 import { useCart } from "@/components/cart/cart-provider";
-import { categories, countByCategory } from "@/lib/shop";
+import { categories } from "@/lib/shop";
 import { cn } from "@/lib/utils";
 
-const navItems = categories.map((c) => ({
+const categoryNav = categories.map((c) => ({
   href: `/kategorie/${c.slug}`,
   label: c.name,
   slug: c.slug,
   tagline: c.tagline,
   image: c.image,
-  count: countByCategory(c.slug),
+
 }));
 
 export function SiteHeader() {
   const pathname = usePathname();
   const cart = useCart();
+  const navItems = categoryNav.map(item=>({...item,count:cart.products.filter(p=>item.slug==="ausverkauf" ? Boolean(p.compareAtPrice && p.compareAtPrice>p.price) : p.category===item.slug).length}));
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   // Welches Mega-Menü offen ist. Bewusst State statt reinem CSS-:hover: so wird
@@ -38,6 +39,12 @@ export function SiteHeader() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    const close = (e: KeyboardEvent) => { if(e.key === "Escape") { setOpenNav(null); setMobileOpen(false); } };
+    window.addEventListener("keydown",close);
+    return () => window.removeEventListener("keydown",close);
+  },[]);
 
   // Sperrt den Body-Scroll, solange das Mobile-Menü offen ist.
   useEffect(() => {
@@ -106,7 +113,8 @@ export function SiteHeader() {
           </Link>
 
           <nav aria-label="Hauptnavigation" className="hidden lg:block">
-            <ul className="flex items-center gap-1">
+            <ul className="flex items-center gap-0">
+              <li><Link href="/kollektion" aria-current={pathname==="/kollektion"?"page":undefined} className="focus-ring flex h-[4.5rem] items-center px-2 text-[0.8125rem] font-semibold text-gold">Alle Möbel</Link></li>
               {navItems.map((item) => {
                 const active = pathname === item.href;
                 return (
@@ -126,7 +134,7 @@ export function SiteHeader() {
                       href={item.href}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "focus-ring relative flex h-[4.5rem] items-center px-3.5 text-[0.8125rem] font-medium tracking-wide transition-colors",
+                        "focus-ring relative flex h-[4.5rem] items-center px-2.5 text-[0.8125rem] font-medium tracking-wide transition-colors",
                         item.slug === "ausverkauf"
                           ? "text-rust hover:text-[#e07b45]"
                           : active
@@ -191,7 +199,7 @@ export function SiteHeader() {
                   href="/sonderanfertigung"
                   aria-current={pathname === "/sonderanfertigung" ? "page" : undefined}
                   className={cn(
-                    "focus-ring relative flex h-[4.5rem] items-center px-3.5 text-[0.8125rem] font-medium tracking-wide transition-colors",
+                    "focus-ring relative flex h-[4.5rem] items-center px-2.5 text-[0.8125rem] font-medium tracking-wide transition-colors",
                     pathname === "/sonderanfertigung"
                       ? "text-gold"
                       : "text-muted-foreground hover:text-foreground",
@@ -255,6 +263,7 @@ export function SiteHeader() {
       >
         <nav aria-label="Mobile Navigation" className="shell py-6">
           <ul className="divide-y divide-border">
+            <li><Link href="/kollektion" onClick={()=>setMobileOpen(false)} className="focus-ring block py-5 font-display text-2xl text-gold">Alle Möbel entdecken</Link></li>
             {navItems.map((item) => (
               <li key={item.href}>
                 <Link

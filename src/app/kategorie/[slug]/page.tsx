@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRight, PackageSearch } from "lucide-react";
-import { ProductCard } from "@/components/product-card";
+import { ChevronRight } from "lucide-react";
+import { CatalogGrid } from "@/components/catalog-grid";
 import {
   categories,
   getCategory,
@@ -117,20 +117,7 @@ export default async function CategoryPage({
 
       {/* Raster */}
       <section className="shell py-14 sm:py-20">
-        {items.length === 0 ? (
-          <EmptyCategory />
-        ) : (
-          <div className="grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 lg:grid-cols-4">
-            {items.map((p, i) => (
-              <ProductCard
-                key={p.slug}
-                product={p}
-                ratio="portrait"
-                priority={i < 4}
-              />
-            ))}
-          </div>
-        )}
+        <CatalogGrid products={items} />
       </section>
 
       {/* Weitere Kategorien */}
@@ -157,17 +144,3 @@ export default async function CategoryPage({
   );
 }
 
-function EmptyCategory() {
-  return (
-    <div className="flex flex-col items-center justify-center rounded-sm border border-dashed border-border py-24 text-center">
-      <PackageSearch className="size-8 text-steel" aria-hidden="true" />
-      <p className="mt-5 font-display text-2xl text-foreground">
-        Gerade nichts am Lager
-      </p>
-      <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-        Die Werkstatt arbeitet nach. Melden Sie sich zum Werkstattbrief an, dann
-        erfahren Sie es zuerst.
-      </p>
-    </div>
-  );
-}

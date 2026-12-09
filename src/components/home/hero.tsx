@@ -22,23 +22,22 @@ export function Hero() {
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const tl = gsap.timeline({
           defaults: { ease: "power3.out" },
-          delay: 0.15,
+          delay: 0,
         });
 
         tl.from(".hero-media", {
-          scale: 1.12,
-          opacity: 0,
-          duration: 1.6,
+          scale: 1.035,
+          duration: 0.75,
           ease: "power2.out",
         })
           .from(
             ".hero-eyebrow",
-            { yPercent: 120, opacity: 0, duration: 0.7 },
+            { yPercent: 10, duration: 0.35 },
             "-=1.1",
           )
           .from(
             ".hero-line",
-            { yPercent: 115, opacity: 0, duration: 0.9, stagger: 0.09 },
+            { yPercent: 12, duration: 0.45, stagger: 0.09 },
             "-=0.5",
           )
           .from(".hero-copy", { y: 18, opacity: 0, duration: 0.7 }, "-=0.5")
@@ -64,7 +63,7 @@ export function Hero() {
   return (
     <section
       ref={root}
-      className="grain relative isolate -mt-[4.5rem] flex min-h-[calc(100svh-2.25rem)] items-end overflow-hidden pt-[4.5rem]"
+      className="grain relative isolate -mt-[4.5rem] flex min-h-[min(820px,calc(100svh-2.25rem))] items-end overflow-hidden pt-[4.5rem]"
     >
       {/* PLACEHOLDER IMAGE — KI-generiert (GPT Image 2), vor Livegang ersetzen */}
       <div className="hero-media absolute inset-0 -z-10">
@@ -113,7 +112,7 @@ export function Hero() {
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <Link
-              href="/kategorie/minibars"
+              href="/kollektion"
               className="hero-cta focus-ring group inline-flex h-13 items-center justify-center gap-2.5 rounded-sm bg-primary px-8 text-xs font-semibold uppercase tracking-[0.16em] text-primary-foreground transition-colors duration-300 hover:bg-gold-soft"
             >
               Kollektion entdecken

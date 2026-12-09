@@ -33,7 +33,8 @@ export function MotionRoot() {
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const targets = gsap.utils.toArray<HTMLElement>("[data-reveal]");
         if (targets.length) {
-          gsap.set(targets, { y: 22, opacity: 0 });
+          // Keep product content readable even if ScrollTrigger is delayed.
+          gsap.set(targets, { y: 10 });
 
           ScrollTrigger.batch(targets, {
             start: "top 90%",
@@ -42,9 +43,9 @@ export function MotionRoot() {
               gsap.to(batch, {
                 opacity: 1,
                 y: 0,
-                duration: 0.65,
+                duration: 0.4,
                 ease: "power3.out",
-                stagger: 0.07,
+                stagger: 0.035,
                 overwrite: true,
               }),
           });

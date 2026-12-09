@@ -46,7 +46,7 @@ export function ProductCard({
           alt={`${product.name} — ${product.subtitle} aus recyceltem Ölfass`}
           fill
           priority={priority}
-          sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 24vw"
+          sizes="(max-width: 640px) 46vw, (max-width: 1024px) 45vw, 24vw"
           className="object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/card:scale-[1.06]"
         />
 
@@ -71,23 +71,24 @@ export function ProductCard({
 
         {soldOutSoon && (
           <span className="absolute right-3 top-3 rounded-sm bg-background/85 px-2 py-1 text-[0.625rem] font-medium uppercase tracking-[0.1em] text-muted-foreground backdrop-blur-sm">
-            Nur noch {product.stock}
+            {product.stock === 0 ? "Ausverkauft" : `Nur noch ${product.stock}`}
           </span>
         )}
 
         {/* Schnell-hinzufügen: mobil immer sichtbar, Desktop beim Hover */}
         <button
           type="button"
+          disabled={product.stock <= 0}
           onClick={() => cart.add(product.slug, product.finishes[0].name, 1)}
           aria-label={`${product.name} in den Warenkorb legen`}
-          className="focus-ring absolute bottom-3 right-3 z-10 flex size-11 cursor-pointer items-center justify-center rounded-sm bg-primary text-primary-foreground shadow-lg transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-gold-soft md:translate-y-2 md:opacity-0 md:group-hover/card:translate-y-0 md:group-hover/card:opacity-100 md:group-focus-within/card:translate-y-0 md:group-focus-within/card:opacity-100"
+          className="focus-ring absolute bottom-3 right-3 z-10 flex size-11 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 items-center justify-center rounded-sm bg-primary text-primary-foreground shadow-lg transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:bg-gold-soft md:translate-y-2 md:opacity-0 md:group-hover/card:translate-y-0 md:group-hover/card:opacity-100 md:group-focus-within/card:translate-y-0 md:group-focus-within/card:opacity-100"
         >
           <Plus className="size-5" aria-hidden="true" />
         </button>
       </div>
 
       <div className="flex flex-1 flex-col pt-4">
-        <div className="flex items-baseline justify-between gap-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="font-display text-xl leading-none text-foreground">
             <Link
               href={`/produkt/${product.slug}`}

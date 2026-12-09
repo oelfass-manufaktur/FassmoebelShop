@@ -46,7 +46,7 @@ export const metadata: Metadata = {
       },
     ],
   },
-  robots: { index: true, follow: true },
+  robots: { index: process.env.FASS_PUBLIC_INDEX === "true" && process.env.VERCEL_ENV !== "preview", follow: process.env.FASS_PUBLIC_INDEX === "true" && process.env.VERCEL_ENV !== "preview" },
 };
 
 export const viewport: Viewport = {

@@ -15,7 +15,7 @@ const service = [
 const company = [
   { label: "Die Manufaktur", href: "/#manufaktur" },
   { label: "Sonderanfertigung", href: "/sonderanfertigung" },
-  { label: "Kollektion", href: "/kategorie/minibars" },
+  { label: "Kollektion", href: "/kollektion" },
   { label: "Kontakt", href: "mailto:werkstatt@fasswerk.de" },
 ];
 
