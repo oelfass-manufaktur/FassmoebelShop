@@ -54,44 +54,44 @@
 }
 
 :root {
-  --radius: 0.25rem;
+  --radius: 0.5rem;
 
-  --background: #0b0a09;
+  --background: #100e0c;
   --foreground: #f4f2ef;
 
-  --card: #141210;
+  --card: #1b1814;
   --card-foreground: #f4f2ef;
   --popover: #16130f;
   --popover-foreground: #f4f2ef;
 
-  --primary: #c79a3e;
+  --primary: #d3aa61;
   --primary-foreground: #100c06;
 
   --secondary: #1e1b17;
   --secondary-foreground: #ece8e2;
 
   --muted: #1a1714;
-  --muted-foreground: #a8a196;
+  --muted-foreground: #c1b9ad;
 
   --accent: #221e19;
   --accent-foreground: #f4f2ef;
 
   --destructive: #e0574a;
 
-  --border: #2d2822;
+  --border: #403830;
   --input: #322c25;
-  --ring: #c79a3e;
+  --ring: #d3aa61;
 
-  --gold: #c79a3e;
+  --gold: #d3aa61;
   --gold-soft: #e6c88a;
   --rust: #c2571f;
-  --steel: #7d766c;
+  --steel: #a49b8e;
   --elevated: #1a1714;
 }
 
 /* The shop is intentionally dark-first; .dark keeps shadcn primitives happy. */
 .dark {
-  --background: #0b0a09;
+  --background: #100e0c;
   --foreground: #f4f2ef;
 }
 
@@ -169,11 +169,7 @@
 
 /* Elements revealed by GSAP start hidden — but only when JS + motion are on,
    so no-JS crawlers and reduced-motion users always see the content. */
-@media (prefers-reduced-motion: no-preference) {
-  .js-ready [data-reveal] {
-    opacity: 0;
-  }
-}
+/* Content stays visible before motion initializes; progressive enhancement. */
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -208,4 +204,71 @@
 [data-slot="dialog-overlay"] {
   background: color-mix(in srgb, #050403 68%, transparent);
   backdrop-filter: blur(2px);
+}
+
+
+/* December refresh — industrial warmth, clearer commerce surfaces. */
+html { scroll-padding-top: 6rem; }
+.eyebrow { font-size: 0.75rem; letter-spacing: 0.16em; }
+.display { text-wrap: balance; }
+.hero-copy { color: #e6ded2; }
+.hero-trust {
+  border-top: 1px solid rgb(211 170 97 / 35%);
+  padding-top: 1.25rem;
+}
+.hero-trust li { color: #e6ded2; }
+.hero-cta { letter-spacing: 0.09em; min-height: 3.25rem; }
+.hero-cta:first-child { box-shadow: 0 8px 28px rgb(0 0 0 / 25%); }
+main h1, main h2 { overflow-wrap: break-word; }
+main :where(a, button):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+main a[class*="group/tile"] {
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 18%);
+}
+main a[class*="group/tile"] p { color: #ece3d7; }
+main article[class*="group/card"] {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 8px 16px;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+main article[class*="group/card"] > div:first-child { border-radius: 8px; }
+main article[class*="group/card"] > div:nth-child(2) { padding-inline: 8px; }
+main article[class*="group/card"] h3 { line-height: 1.15; }
+main article[class*="group/card"] .tnum { font-weight: 600; }
+main article[class*="group/card"]:focus-within { border-color: var(--gold); }
+@media (hover: hover) and (pointer: fine) {
+  main article[class*="group/card"]:hover {
+    border-color: var(--gold);
+    box-shadow: 0 10px 32px rgb(0 0 0 / 28%);
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  main article[class*="group/card"] button {
+    opacity: 1;
+    transform: none;
+    translate: none;
+  }
+}
+@media (max-width: 639px) {
+  .hero-media img { object-position: 62% center; }
+  .hero-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgb(10 8 6 / 78%) 0%, transparent 80%);
+    pointer-events: none;
+  }
+  .hero-trust { gap: 0.65rem 1rem; }
+  .hero-trust li { font-size: 0.75rem; }
+  main article[class*="group/card"] { padding: 6px 6px 12px; }
+}
+/* Mobile menu must remain usable on short screens and in landscape. */
+div[class*="fixed"][class*="top-[calc(4.5rem+2.25rem)]"] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
