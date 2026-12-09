@@ -38,19 +38,21 @@ export async function generateMetadata({
   const p = (await getCatalog()).find(p => p.slug === slug);
   if (!p) return {};
   return {
-    title: `${p.name} — ${p.subtitle}`,
+    title: `${p.name} – ${p.subtitle} aus Ölfass`,
     description: p.shortDescription,
     alternates: { canonical: `/produkt/${p.slug}` },
+    twitter: {card:"summary_large_image",images:[p.image]},
     openGraph: {
       type: "website",
-      title: `${p.name} — ${p.subtitle}`,
+      title: `${p.name} – ${p.subtitle} aus Ölfass`,
       description: p.shortDescription,
-      images: [{ url: p.image, alt: `${p.name} — ${p.subtitle}` }],
+      images: [{ url: p.image, alt: `${p.name} – ${p.subtitle} aus Ölfass` }],
     },
   };
 }
 
 import { getCatalog } from "@/lib/shop-server";
+import { absolute,indexable,jsonLd } from "@/lib/seo";
 
 const services = [
   { icon: Truck, title: "Speditionsversand", text: "Frei Bordsteinkante, ab 500 € kostenlos" },
@@ -71,14 +73,14 @@ export default async function ProductPage({
 
   const category = categories.find((c) => c.slug === product.category)!;
   const related = catalog.filter(p => p.slug !== slug).sort((a,b) => Number(b.category === product.category)-Number(a.category === product.category)).slice(0,4);
-  const productUrl = `https://fassmoebel-shop.vercel.app/produkt/${product.slug}`;
+  const productUrl = absolute(`/produkt/${product.slug}`);
   const structuredData = [
     {
       "@context": "https://schema.org",
       "@type": "Product",
       name: `${product.name} — ${product.subtitle}`,
       description: product.shortDescription,
-      image: [`https://fassmoebel-shop.vercel.app${product.image}`],
+      image: [absolute(product.image)],
       sku: product.slug,
       brand: { "@type": "Brand", name: "Fasswerk" },
       offers: {
@@ -101,13 +103,13 @@ export default async function ProductPage({
           "@type": "ListItem",
           position: 1,
           name: "Start",
-          item: "https://fassmoebel-shop.vercel.app/",
+          item: absolute("/"),
         },
         {
           "@type": "ListItem",
           position: 2,
           name: category.name,
-          item: `https://fassmoebel-shop.vercel.app/kategorie/${category.slug}`,
+          item: absolute(`/kategorie/${category.slug}`),
         },
         {
           "@type": "ListItem",
@@ -121,12 +123,12 @@ export default async function ProductPage({
 
   return (
     <>
-      <script
+      {indexable && <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+          __html: jsonLd(structuredData),
         }}
-      />
+      />}
       <div className="shell pt-8">
         <nav aria-label="Brotkrumen">
           <ol className="flex flex-wrap items-center gap-1.5 text-xs text-steel">

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import "./globals.css";
+import { siteUrl, indexable } from "@/lib/seo";
 import { getCatalog } from "@/lib/shop-server";
 
 import { CartProvider } from "@/components/cart/cart-provider";
@@ -23,20 +24,20 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://fassmoebel-shop.vercel.app"),
+  metadataBase: new URL(siteUrl),
   title: {
-    default: "Fasswerk — Möbel aus recycelten Ölfässern",
+    default: "Fassmöbel aus Ölfässern | Fasswerk Manufaktur",
     template: "%s | Fasswerk Manufaktur",
   },
   description:
-    "Minibars, Stehtische, Sessel und Deko aus echten 200-Liter-Stahlfässern. Handgefertigte Unikate aus Dortmund.",
+    "Entdecken Sie Fassmöbel aus recycelten Stahlfässern: Minibars, Stehtische, Sitzmöbel und individuelle Sonderanfertigungen.",
   openGraph: {
     type: "website",
     locale: "de_DE",
     siteName: "Fasswerk Manufaktur",
-    title: "Fasswerk — Möbel aus recycelten Ölfässern",
+    title: "Fassmöbel aus Ölfässern | Fasswerk Manufaktur",
     description:
-      "Minibars, Stehtische, Sessel und Deko aus echten 200-Liter-Stahlfässern. Handgefertigte Unikate aus Dortmund.",
+      "Entdecken Sie Fassmöbel aus recycelten Stahlfässern: Minibars, Stehtische, Sitzmöbel und individuelle Sonderanfertigungen.",
     images: [
       {
         url: "/images/hero-barrel-lounge.webp",
@@ -46,7 +47,8 @@ export const metadata: Metadata = {
       },
     ],
   },
-  robots: { index: process.env.FASS_PUBLIC_INDEX === "true" && process.env.VERCEL_ENV !== "preview", follow: process.env.FASS_PUBLIC_INDEX === "true" && process.env.VERCEL_ENV !== "preview" },
+  robots: { index: indexable, follow: indexable },
+  twitter: { card: "summary_large_image", images: ["/images/hero-barrel-lounge.webp"] },
 };
 
 export const viewport: Viewport = {

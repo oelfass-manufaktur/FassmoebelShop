@@ -10,6 +10,7 @@ import {
 } from "@/lib/shop";
 
 import { getCatalog } from "@/lib/shop-server";
+import { absolute,breadcrumbs,indexable,jsonLd } from "@/lib/seo";
 
 export function generateStaticParams() {
   return categories.map((c) => ({ slug: c.slug }));
@@ -23,8 +24,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const cat = getCategory(slug);
   if (!cat) return {};
+  const items=(await getCatalog()).filter(p=>cat.slug==="ausverkauf"?Boolean(p.compareAtPrice&&p.compareAtPrice>p.price):p.category===cat.slug);
   return {
-    title: cat.name,
+    title: `${cat.name} aus Ölfässern`,
+    robots: {index:indexable&&items.length>0,follow:indexable},
+    twitter:{card:"summary_large_image",images:[cat.image]},
     description: cat.description,
     alternates: { canonical: `/kategorie/${cat.slug}` },
     openGraph: {
@@ -50,6 +54,7 @@ export default async function CategoryPage({
 
   return (
     <>
+      {indexable && <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd([breadcrumbs([{name:"Start",path:"/"},{name:category.name,path:`/kategorie/${slug}`}]),{"@context":"https://schema.org","@type":"ItemList",itemListElement:items.map((p,i)=>({"@type":"ListItem",position:i+1,url:absolute(`/produkt/${p.slug}`)}))}])}}/>}
       {/* Kategorie-Kopf */}
       <section className="relative isolate overflow-hidden border-b border-border">
         {/* PLACEHOLDER IMAGE — KI-generiert, vor Livegang ersetzen.

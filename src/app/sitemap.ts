@@ -3,7 +3,7 @@ import { categories } from "@/lib/shop";
 
 import { getCatalog } from "@/lib/shop-server";
 
-const baseUrl = "https://fassmoebel-shop.vercel.app";
+import { siteUrl as baseUrl } from "@/lib/seo";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const products = await getCatalog();
@@ -24,7 +24,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     },
     {url: `${baseUrl}/kollektion`, changeFrequency: "weekly", priority: 0.9},
-    ...categories.map((category) => ({
+    {url: `${baseUrl}/ratgeber/fassmoebel`, changeFrequency: "monthly", priority: 0.7},
+    ...categories.filter(c=>products.some(p=>c.slug==="ausverkauf"?Boolean(p.compareAtPrice&&p.compareAtPrice>p.price):p.category===c.slug)).map((category) => ({
       url: `${baseUrl}/kategorie/${category.slug}`,
       changeFrequency: "weekly" as const,
       priority: 0.8,
@@ -33,6 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${baseUrl}/produkt/${product.slug}`,
       changeFrequency: "weekly" as const,
       priority: 0.7,
+      images: [new URL(product.image,baseUrl).href],
     })),
   ];
 }
