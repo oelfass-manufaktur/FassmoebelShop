@@ -38,12 +38,39 @@ const sameLine = (l: CartLine, slug: string, finish: string) =>
 const stockFor = (slug: string) =>
   products.find((product) => product.slug === slug)?.stock ?? 0;
 
+function normalizeLines(lines: CartLine[]): CartLine[] {
+  const result: CartLine[] = [];
+  for (const line of lines) {
+    if (!line || !Number.isFinite(line.qty)) continue;
+    const product = products.find((p) => p.slug === line.slug);
+    if (!product?.finishes.some((f) => f.name === line.finish)) continue;
+    const remaining = product.stock - result.reduce(
+      (sum, l) => sum + (l.slug === line.slug ? l.qty : 0), 0,
+    );
+    const qty = Math.min(Math.floor(line.qty), remaining);
+    if (qty <= 0) continue;
+    const existing = result.find((l) => sameLine(l, line.slug, line.finish));
+    if (existing) existing.qty += qty;
+    else result.push({ slug: line.slug, finish: line.finish, qty });
+  }
+  return result;
+}
+
+function availableForLine(lines: CartLine[], slug: string, finish: string) {
+  return Math.max(0, stockFor(slug) - lines.reduce(
+    (sum, line) => sum + (line.slug === slug && line.finish !== finish ? line.qty : 0), 0,
+  ));
+}
+
 function reducer(state: State, action: Action): State {
   switch (action.type) {
     case "hydrate":
-      return { lines: action.lines, ready: true };
+      return { lines: normalizeLines(action.lines), ready: true };
 
     case "add": {
+      if (!Number.isFinite(action.qty) || action.qty < 1 || !products.some((p) => p.slug === action.slug && p.finishes.some((f) => f.name === action.finish))) return state;
+      const limit = availableForLine(state.lines, action.slug, action.finish);
+      if (limit === 0) return state;
       const existing = state.lines.find((l) =>
         sameLine(l, action.slug, action.finish),
       );
@@ -52,7 +79,7 @@ function reducer(state: State, action: Action): State {
           ...state,
           lines: state.lines.map((l) =>
             sameLine(l, action.slug, action.finish)
-              ? { ...l, qty: Math.min(l.qty + action.qty, stockFor(action.slug)) }
+              ? { ...l, qty: Math.min(l.qty + Math.floor(action.qty), limit) }
               : l,
           ),
         };
@@ -61,13 +88,15 @@ function reducer(state: State, action: Action): State {
         ...state,
         lines: [
           ...state.lines,
-          { slug: action.slug, finish: action.finish, qty: Math.min(action.qty, stockFor(action.slug)) },
+          { slug: action.slug, finish: action.finish, qty: Math.min(Math.floor(action.qty), limit) },
         ],
       };
     }
 
     case "setQty": {
-      if (action.qty <= 0) {
+      if (!Number.isFinite(action.qty)) return state;
+      const limit = availableForLine(state.lines, action.slug, action.finish);
+      if (Math.floor(action.qty) <= 0 || limit === 0) {
         return {
           ...state,
           lines: state.lines.filter(
@@ -79,7 +108,7 @@ function reducer(state: State, action: Action): State {
         ...state,
         lines: state.lines.map((l) =>
           sameLine(l, action.slug, action.finish)
-            ? { ...l, qty: Math.min(action.qty, stockFor(action.slug)) }
+            ? { ...l, qty: Math.min(Math.floor(action.qty), limit) }
             : l,
         ),
       };
