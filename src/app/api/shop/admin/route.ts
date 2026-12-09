@@ -18,6 +18,9 @@ export async function POST(request: Request) {
       await db("fass_products","POST",products.map(p=>({slug:p.slug,data:p,price_cents:Math.round(p.price*100),stock:p.stock})));
     } else if (body.action === "update" && typeof body.slug === "string" && /^[a-z0-9-]+$/.test(body.slug) && Number.isInteger(body.price_cents) && body.price_cents > 0 && body.price_cents <= 10000000 && Number.isInteger(body.stock) && body.stock >= 0 && body.stock <= 100000) {
       await db("fass_products?slug=eq."+body.slug,"PATCH",{price_cents:body.price_cents,stock:body.stock});
+    } else if (body.action === "cancel" && typeof body.id === "string" && /^[0-9a-f-]{36}$/.test(body.id)) {
+      const released = await db<boolean>("rpc/fass_cancel_order","POST",{p_order:body.id});
+      if (!released) return Response.json({error:"Nur offene Testbestellungen ab 30 Minuten können storniert werden."},{status:409});
     } else if (body.action === "fulfill" && typeof body.id === "string" && /^[0-9a-f-]{36}$/.test(body.id)) {
       await db("fass_orders?id=eq."+body.id+"&status=eq.paid","PATCH",{status:"fulfilled"});
     } else return Response.json({error:"Ungültige Eingabe."},{status:400});

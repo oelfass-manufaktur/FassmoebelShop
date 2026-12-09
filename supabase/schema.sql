@@ -14,7 +14,7 @@ create table if not exists public.fass_orders (
  subtotal_cents integer not null,
  shipping_cents integer not null,
  total_cents integer not null,
- status text not null default 'pending_payment' check (status in ('pending_payment','paid','fulfilled','cancelled')),
+ status text not null default 'pending_payment' check (status in ('pending_payment','capturing','paid','fulfilled','cancelled')),
  paypal_id text unique,
  capture_id text unique,
  created_at timestamptz not null default now()
@@ -38,7 +38,7 @@ begin
  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_request::text, 0));
  select * into r from public.fass_orders where request_id=p_request;
  if found then
-   if r.customer <> p_customer or r.total_cents <> p_expected then raise exception 'request_conflict'; end if;
+   if r.customer <> p_customer or r.total_cents <> p_expected or (select jsonb_agg(jsonb_build_object('slug',x->>'slug','finish',x->>'finish','qty',(x->>'qty')::integer) order by x->>'slug',x->>'finish',(x->>'qty')::integer) from jsonb_array_elements(r.lines) x) <> (select jsonb_agg(jsonb_build_object('slug',x->>'slug','finish',x->>'finish','qty',(x->>'qty')::integer) order by x->>'slug',x->>'finish',(x->>'qty')::integer) from jsonb_array_elements(p_lines) x) then raise exception 'request_conflict'; end if;
    return r;
  end if;
  if jsonb_typeof(p_lines) <> 'array' or jsonb_array_length(p_lines) not between 1 and 30 then raise exception 'invalid_cart'; end if;
@@ -64,3 +64,19 @@ begin
 end $$;
 revoke all on function public.fass_create_order(uuid,jsonb,jsonb,integer) from public,anon,authenticated;
 grant execute on function public.fass_create_order(uuid,jsonb,jsonb,integer) to service_role;
+
+-- Release abandoned test orders only while no capture is underway.
+create or replace function public.fass_cancel_order(p_order uuid)
+returns boolean language plpgsql security invoker set search_path='' as $$
+declare r public.fass_orders; item record;
+begin
+ select * into r from public.fass_orders where id=p_order for update;
+ if not found or r.status <> 'pending_payment' or r.created_at > now()-interval '30 minutes' then return false; end if;
+ for item in select x->>'slug' as slug,sum((x->>'qty')::integer) as qty from jsonb_array_elements(r.lines) x group by 1 order by 1 loop
+   update public.fass_products set stock=stock+item.qty::integer,updated_at=now() where slug=item.slug;
+ end loop;
+ update public.fass_orders set status='cancelled' where id=p_order;
+ return true;
+end $$;
+revoke all on function public.fass_cancel_order(uuid) from public,anon,authenticated;
+grant execute on function public.fass_cancel_order(uuid) to service_role;

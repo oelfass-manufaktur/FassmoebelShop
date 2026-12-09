@@ -58,3 +58,16 @@ export async function paypal<T>(path: string, body?: unknown, idempotency?: stri
 }
 export const money = (cents: number) => (cents/100).toFixed(2);
 export const uuid = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+
+/** Test notifications always go only to the explicitly configured test inbox. */
+export async function sendTestReceipt(order: Order) {
+  const key = process.env.FASS_RESEND_API_KEY;
+  const from = process.env.FASS_RESEND_FROM;
+  const to = process.env.FASS_TEST_EMAIL_TO;
+  if (!key || !from || !to) return;
+  const response = await fetch("https://api.resend.com/emails", {
+    method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json","Idempotency-Key":"fasswerk-test/"+order.id},
+    body:JSON.stringify({from,to:[to],subject:"Fasswerk Testbestellung "+order.id,text:"TEST – keine echte Zahlung oder Lieferung.\nBestellung: "+order.id+"\nGesamt: "+money(order.total_cents)+" EUR"})
+  });
+  if (!response.ok) throw new Error("test_receipt_failed");
+}

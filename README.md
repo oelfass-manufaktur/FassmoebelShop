@@ -115,5 +115,7 @@ gesamte Inhalt trotzdem sichtbar.
 - `/admin`: eigener starker Token, Demokatalog initial importieren, Preise und Bestand bearbeiten, Testbestellungen verwalten.
 - `/checkout`: deutsche Testadresse, atomare Bestandsreservierung, serverseitiger Preisabgleich, ausschließlich PayPal Sandbox. Keine echte Zahlung oder Lieferung.
 - Rückkehr von PayPal: Testzahlung ausdrücklich bestätigen; Capture wird serverseitig verifiziert.
-- Offene Testbestellungen reservieren Bestand. Bis eine automatisierte Abbruch-/Webhook-Reconciliation eingerichtet ist, Testbestände nur nach Prüfung manuell korrigieren.
+- Offene Testbestellungen reservieren Bestand. Im Admin können offene Bestellungen nach 30 Minuten atomar storniert und Bestände freigegeben werden. Laufende Captures sind gesperrt; Webhook-Reconciliation vor Livebetrieb ergänzen.
 - Livebetrieb erst nach echten Produktdaten, Rechtstexten, produktivem Zahlungskonto und vollständigem End-to-End-Test. Keine AutoPark-Daten oder Schlüssel verwenden.
+
+- Optionaler Resend-Testbeleg an ausdrücklich konfigurierte Testadresse; keine Kundenmail und keine echten Kundendaten im Testbetrieb.
