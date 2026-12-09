@@ -80,3 +80,7 @@ begin
 end $$;
 revoke all on function public.fass_cancel_order(uuid) from public,anon,authenticated;
 grant execute on function public.fass_cancel_order(uuid) to service_role;
+
+-- Public read access only to catalog (no order access).
+grant select on public.fass_products to anon, authenticated;
+create policy fass_catalog_public_read on public.fass_products for select to anon, authenticated using (true);

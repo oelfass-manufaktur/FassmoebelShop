@@ -24,9 +24,18 @@ export async function db<T>(path: string, method = "GET", body?: unknown): Promi
   return await response.json() as T;
 }
 export async function getCatalog(): Promise<Product[]> {
-  if (!databaseReady()) return products;
-  const rows = await db<DbProduct[]>("fass_products?select=slug,data,price_cents,stock&order=slug");
-  if (!rows.length) return products;
+  const url = process.env.FASS_SUPABASE_URL;
+  const key = process.env.FASS_SUPABASE_ANON_KEY;
+  if (!url || !key) {
+    if (!databaseReady()) return products;
+    const rows = await db<DbProduct[]>("fass_products?select=slug,data,price_cents,stock&order=slug");
+    return rows.map(r=>({...r.data,slug:r.slug,price:r.price_cents/100,stock:r.stock}));
+  }
+  const response = await fetch(url.replace(/\/$/, "")+"/rest/v1/fass_products?select=slug,data,price_cents,stock&order=slug",{
+    cache:"no-store",headers:{apikey:key,Authorization:"Bearer "+key}
+  });
+  if (!response.ok) throw new Error("catalog_unavailable");
+  const rows = await response.json() as DbProduct[];
   return rows.map(r => ({ ...r.data, slug: r.slug, price: r.price_cents / 100, stock: r.stock }));
 }
 export function adminAuthorized(request: Request) {
